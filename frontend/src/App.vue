@@ -1,11 +1,12 @@
 <script setup lang="ts"></script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <div class="min-h-screen bg-slate-100 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-xl shadow-md text-center">
+      <h1 class="text-2xl font-bold text-blue-600">Tailwind CSS Aktif! 🚀</h1>
+      <p class="text-slate-600 mt-2">Siap membangun komponen Task Manager.</p>
+    </div>
+  </div>
 </template>
 
 <style scoped></style>
