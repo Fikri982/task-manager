@@ -1,1 +1,80 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  --color-coral-50: #fff5f2;
+  --color-coral-100: #ffe8e3;
+  --color-coral-200: #ffd3c9;
+  --color-coral-300: #ffb1a1;
+  --color-coral-400: #ff8166;
+  --color-coral-500: #ff5733; /* Primary Brand */
+  --color-coral-600: #e64522; /* Hover State */
+  --color-coral-700: #c23315; /* Active / Pressed */
+  --color-coral-800: #9e2a12;
+
+  --color-ink-950: #0a0a0c;
+  --color-ink: #121214; /* Primary Ink Text / Dark Button */
+  --color-ink-800: #27272a; /* Ink Hover */
+  --color-ink-700: #3f3f46;
+
+  --color-canvas: #fafafa; /* App Body Background */
+  --color-surface: #ffffff; /* Cards, Modals, Popovers */
+  --color-surface-hover: #f4f4f5; /* Table rows, item hover */
+  --color-column: #f4f4f5; /* Kanban Column Canvas */
+  --color-column-hover: #ebebee;
+
+  --color-border-subtle: #e4e4e7; /* Card / Input borders */
+  --color-border-strong: #a1a1aa; /* High-contrast outline */
+  --color-text-primary: #121214; /* Headings, Card Titles */
+  --color-text-secondary: #52525b; /* Body text, descriptions */
+  --color-text-muted: #71717a; /* Labels, subtext */
+  --color-text-subtle: #a1a1aa; /* Placeholders, timestamps, borders */
+
+  /* Todo */
+  --color-status-todo-bg: #f4f4f5;
+  --color-status-todo-text: #3f3f46;
+  --color-status-todo-dot: #a1a1aa;
+  --color-status-todo-border: #e4e4e7;
+
+  /* Doing (Tangy Sunset) */
+  --color-status-doing-bg: #fff5f2;
+  --color-status-doing-text: #9a3412;
+  --color-status-doing-dot: #ff5733;
+  --color-status-doing-border: #ffd3c9;
+
+  /* Done (Crisp Forest) */
+  --color-status-done-bg: #ecfdf5;
+  --color-status-done-text: #065f46;
+  --color-status-done-dot: #059669;
+  --color-status-done-border: #a7f3d0;
+
+  /* Danger / Error */
+  --color-danger-50: #fff1f2;
+  --color-danger-500: #f43f5e;
+  --color-danger-600: #e11d48;
+  --color-danger-border: #fecdd3;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
