@@ -1,0 +1,33 @@
+meta {
+  name: Create Board
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/boards
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Project Website Redesign"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.board && res.body.board.id) {
+    bru.setEnvVar("boardId", res.body.board.id);
+  }
+}
+

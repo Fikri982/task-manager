@@ -1,0 +1,20 @@
+meta {
+  name: Delete Board
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/boards/{{boardId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+}
+

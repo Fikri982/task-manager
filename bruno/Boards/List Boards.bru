@@ -1,0 +1,20 @@
+meta {
+  name: List Boards
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/boards
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+}
+

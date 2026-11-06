@@ -1,0 +1,27 @@
+meta {
+  name: Update Board
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/boards/{{boardId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Project Website Redesign (Updated)"
+  }
+}
+
