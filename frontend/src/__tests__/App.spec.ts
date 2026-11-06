@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest'
-
 import { mount } from '@vue/test-utils'
-import App from '../App.vue'
+import AppButton from '@/components/ui/AppButton.vue'
 
-describe('App', () => {
-  it('mounts renders properly', () => {
-    const wrapper = mount(App)
-    expect(wrapper.text()).toContain('You did it!')
+describe('AppButton', () => {
+  it('renders slot text properly', () => {
+    const wrapper = mount(AppButton, {
+      slots: {
+        default: 'Klik Saya',
+      },
+    })
+    expect(wrapper.text()).toContain('Klik Saya')
   })
 })
