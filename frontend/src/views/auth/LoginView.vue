@@ -60,6 +60,7 @@ async function handleLogin() {
           type="email"
           placeholder="nama@email.com"
           :error-message="fieldErrors.email?.[0]"
+          :disabled="authStore.loading"
           required
         />
 
@@ -69,6 +70,7 @@ async function handleLogin() {
           type="password"
           placeholder="••••••••"
           :error-message="fieldErrors.password?.[0]"
+          :disabled="authStore.loading"
           required
         />
 

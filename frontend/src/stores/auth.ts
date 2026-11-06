@@ -13,7 +13,6 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => !!token.value)
 
   // ACTIONS (Fungsi untuk Mengubah State / Panggil API)
-
   // Login pengguna dan simpan token ke state & localStorage
   async function login(payload: LoginPayload): Promise<void> {
     loading.value = true

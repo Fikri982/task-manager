@@ -63,6 +63,7 @@ async function handleRegister() {
           label="Nama Lengkap"
           placeholder="Nama Anda"
           :error-message="fieldErrors.name?.[0]"
+          :disabled="authStore.loading"
           required
         />
 
@@ -72,6 +73,7 @@ async function handleRegister() {
           type="email"
           placeholder="nama@email.com"
           :error-message="fieldErrors.email?.[0]"
+          :disabled="authStore.loading"
           required
         />
 
@@ -81,6 +83,7 @@ async function handleRegister() {
           type="password"
           placeholder="••••••••"
           :error-message="fieldErrors.password?.[0]"
+          :disabled="authStore.loading"
           required
         />
 
@@ -90,6 +93,7 @@ async function handleRegister() {
           type="password"
           placeholder="••••••••"
           :error-message="fieldErrors.password_confirmation?.[0]"
+          :disabled="authStore.loading"
           required
         />
 

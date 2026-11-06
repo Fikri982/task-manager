@@ -28,6 +28,12 @@ const router = createRouter({
       component: BoardsView,
       meta: { requiresAuth: true },
     },
+    {
+      path: '/boards/:id',
+      name: 'board-detail',
+      component: () => import('@/views/BoardDetailView.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
 })
 
