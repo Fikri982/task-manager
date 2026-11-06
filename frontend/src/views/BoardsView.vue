@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
+import { useToastStore } from '@/stores/toast'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppModal from '@/components/ui/AppModal.vue'
@@ -14,6 +15,7 @@ import type { AxiosError } from 'axios'
 const router = useRouter()
 const authStore = useAuthStore()
 const boardStore = useBoardStore()
+const toast = useToastStore()
 
 // State Modal & Form
 const isCreateModalOpen = ref(false)
@@ -27,7 +29,11 @@ const isSubmitting = ref(false)
 
 // Ambil data board saat komponen menempel di DOM
 onMounted(async () => {
-  await boardStore.fetchBoards()
+  try {
+    await boardStore.fetchBoards()
+  } catch {
+    toast.error('Gagal memuat daftar board.')
+  }
 })
 
 // Buka Modal Buat Board
@@ -51,6 +57,7 @@ async function handleCreateBoard() {
     await boardStore.createBoard({ title: boardTitle.value })
     isCreateModalOpen.value = false
     boardTitle.value = ''
+    toast.success('Board baru berhasil dibuat!')
   } catch (err: unknown) {
     const error = err as AxiosError<{ message?: string; errors?: Record<string, string[]> }>
     formError.value = error.response?.data?.errors?.title?.[0] || 'Gagal membuat board.'
@@ -83,6 +90,7 @@ async function handleUpdateBoard() {
     await boardStore.updateBoard(selectedBoard.value.id, { title: boardTitle.value })
     isEditModalOpen.value = false
     selectedBoard.value = null
+    toast.success('Judul board berhasil diperbarui!')
   } catch (err: unknown) {
     const error = err as AxiosError<{ message?: string; errors?: Record<string, string[]> }>
     formError.value = error.response?.data?.errors?.title?.[0] || 'Gagal mengubah board.'
@@ -107,8 +115,9 @@ async function handleConfirmDelete() {
     await boardStore.deleteBoard(selectedBoard.value.id)
     isDeleteModalOpen.value = false
     selectedBoard.value = null
+    toast.success('Board berhasil dihapus!')
   } catch {
-    alert('Gagal menghapus board. Silakan coba lagi.')
+    toast.error('Gagal menghapus board. Silakan coba lagi.')
   } finally {
     isSubmitting.value = false
   }
@@ -117,6 +126,7 @@ async function handleConfirmDelete() {
 // Logout
 async function handleLogout() {
   await authStore.logout()
+  toast.info('Sampai jumpa kembali!')
   router.push('/login')
 }
 </script>

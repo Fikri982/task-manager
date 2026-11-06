@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { RouterView } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import AppToast from '@/components/ui/AppToast.vue'
 
 const authStore = useAuthStore()
 
@@ -17,4 +18,7 @@ onMounted(async () => {
 <template>
   <!-- RouterView adalah tempat komponen halaman aktif dirender bergantian -->
   <RouterView />
+
+  <!-- AppToast melayang di atas seluruh aplikasi -->
+  <AppToast />
 </template>
