@@ -1,5 +1,5 @@
 export interface Board {
-  id: number
+  id: string
   user_id: number
   title: string
   created_at: string

@@ -22,7 +22,7 @@ export const useBoardStore = defineStore('board', () => {
   }
 
   // Mengambil detail satu board berdasarkan ID
-  async function fetchBoard(id: number | string): Promise<Board> {
+  async function fetchBoard(id: string): Promise<Board> {
     loading.value = true
     try {
       const response = await api.get<BoardResponse>(`/boards/${id}`)
@@ -47,7 +47,7 @@ export const useBoardStore = defineStore('board', () => {
   }
 
   // Mengupdate judul board di server dan di state lokal
-  async function updateBoard(id: number, payload: BoardPayload): Promise<Board> {
+  async function updateBoard(id: string, payload: BoardPayload): Promise<Board> {
     loading.value = true
     try {
       const response = await api.put<BoardResponse>(`/boards/${id}`, payload)
@@ -70,7 +70,7 @@ export const useBoardStore = defineStore('board', () => {
   }
 
   // Menghapus board di server dan mencopotnya dari state lokal
-  async function deleteBoard(id: number): Promise<void> {
+  async function deleteBoard(id: string): Promise<void> {
     loading.value = true
     try {
       await api.delete(`/boards/${id}`)

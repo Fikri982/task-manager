@@ -27,8 +27,8 @@ describe('Board Store (Pinia)', () => {
 
   it('fetches boards and populates state', async () => {
     const mockBoards: Board[] = [
-      { id: 1, user_id: 1, title: 'Board Satu', created_at: '2026-11-06T10:00:00Z' },
-      { id: 2, user_id: 1, title: 'Board Dua', created_at: '2026-11-06T11:00:00Z' },
+      { id: '01jb8z7x6q9w0m4y3k2p1a8v71', user_id: 1, title: 'Board Satu', created_at: '2026-11-06T10:00:00Z' },
+      { id: '01jb8z7x6q9w0m4y3k2p1a8v72', user_id: 1, title: 'Board Dua', created_at: '2026-11-06T11:00:00Z' },
     ]
 
     vi.mocked(api.get).mockResolvedValueOnce({ data: { boards: mockBoards } })
@@ -41,8 +41,8 @@ describe('Board Store (Pinia)', () => {
   })
 
   it('creates board and prepends to the boards array', async () => {
-    const initialBoard: Board = { id: 1, user_id: 1, title: 'Board Awal', created_at: '2026-11-06T10:00:00Z' }
-    const newBoard: Board = { id: 2, user_id: 1, title: 'Board Baru', created_at: '2026-11-06T12:00:00Z' }
+    const initialBoard: Board = { id: '01jb8z7x6q9w0m4y3k2p1a8v71', user_id: 1, title: 'Board Awal', created_at: '2026-11-06T10:00:00Z' }
+    const newBoard: Board = { id: '01jb8z7x6q9w0m4y3k2p1a8v72', user_id: 1, title: 'Board Baru', created_at: '2026-11-06T12:00:00Z' }
 
     vi.mocked(api.post).mockResolvedValueOnce({ data: { board: newBoard } })
 
@@ -57,7 +57,7 @@ describe('Board Store (Pinia)', () => {
   })
 
   it('updates board title in state', async () => {
-    const board: Board = { id: 1, user_id: 1, title: 'Judul Lama', created_at: '2026-11-06T10:00:00Z' }
+    const board: Board = { id: '01jb8z7x6q9w0m4y3k2p1a8v71', user_id: 1, title: 'Judul Lama', created_at: '2026-11-06T10:00:00Z' }
     const updatedBoard: Board = { ...board, title: 'Judul Baru' }
 
     vi.mocked(api.put).mockResolvedValueOnce({ data: { board: updatedBoard } })
@@ -65,24 +65,24 @@ describe('Board Store (Pinia)', () => {
     const boardStore = useBoardStore()
     boardStore.boards = [board]
 
-    await boardStore.updateBoard(1, { title: 'Judul Baru' })
+    await boardStore.updateBoard('01jb8z7x6q9w0m4y3k2p1a8v71', { title: 'Judul Baru' })
 
     expect(boardStore.boards[0]?.title).toBe('Judul Baru')
   })
 
   it('deletes board and removes it from state', async () => {
-    const board1: Board = { id: 1, user_id: 1, title: 'Board 1', created_at: '2026-11-06T10:00:00Z' }
-    const board2: Board = { id: 2, user_id: 1, title: 'Board 2', created_at: '2026-11-06T11:00:00Z' }
+    const board1: Board = { id: '01jb8z7x6q9w0m4y3k2p1a8v71', user_id: 1, title: 'Board 1', created_at: '2026-11-06T10:00:00Z' }
+    const board2: Board = { id: '01jb8z7x6q9w0m4y3k2p1a8v72', user_id: 1, title: 'Board 2', created_at: '2026-11-06T11:00:00Z' }
 
     vi.mocked(api.delete).mockResolvedValueOnce({ data: { message: 'Deleted' } })
 
     const boardStore = useBoardStore()
     boardStore.boards = [board1, board2]
 
-    await boardStore.deleteBoard(1)
+    await boardStore.deleteBoard('01jb8z7x6q9w0m4y3k2p1a8v71')
 
     expect(boardStore.boards.length).toBe(1)
-    expect(boardStore.boards.find((b) => b.id === 1)).toBeUndefined()
+    expect(boardStore.boards.find((b) => b.id === '01jb8z7x6q9w0m4y3k2p1a8v71')).toBeUndefined()
   })
 })
 

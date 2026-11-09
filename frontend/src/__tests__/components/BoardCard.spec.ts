@@ -13,7 +13,7 @@ vi.mock('vue-router', () => ({
 
 describe('BoardCard Component', () => {
   const mockBoard: Board = {
-    id: 1,
+    id: '01jb8z7x6q9w0m4y3k2p1a8v71',
     user_id: 1,
     title: 'Project Website Redesign',
     created_at: '2026-11-06T10:00:00Z',
@@ -40,7 +40,7 @@ describe('BoardCard Component', () => {
 
     await wrapper.trigger('click')
 
-    expect(pushMock).toHaveBeenCalledWith('/boards/1')
+    expect(pushMock).toHaveBeenCalledWith('/boards/01jb8z7x6q9w0m4y3k2p1a8v71')
   })
 
   it('emits edit event and stops event propagation when edit button is clicked', async () => {
