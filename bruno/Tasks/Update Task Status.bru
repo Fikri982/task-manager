@@ -1,0 +1,28 @@
+meta {
+  name: Update Task Status
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/tasks/{{taskId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "status": "doing",
+    "position": 1
+  }
+}
+

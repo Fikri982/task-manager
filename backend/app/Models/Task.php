@@ -16,6 +16,16 @@ class Task extends Model
     use HasFactory, HasUlids;
 
     /**
+     * Nilai default atribut model.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'todo',
+        'position' => 0,
+    ];
+
+    /**
      * Board tempat task ini berada.
      */
     public function board(): BelongsTo

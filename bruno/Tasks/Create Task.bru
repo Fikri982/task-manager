@@ -1,0 +1,35 @@
+meta {
+  name: Create Task
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/boards/{{boardId}}/tasks
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Desain Wireframe Halaman Utama",
+    "description": "Buat mockup wireframe untuk tampilan desktop dan mobile di Figma.",
+    "status": "todo"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.task && res.body.task.id) {
+    bru.setEnvVar("taskId", res.body.task.id);
+  }
+}
+

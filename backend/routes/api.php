@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BoardController;
+use App\Http\Controllers\Api\TaskController;
 use Illuminate\Support\Facades\Route;
 
 // Public Routes (Protected with Rate Limiting to prevent brute-force attacks)
@@ -15,4 +16,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // CRUD Boards
     Route::apiResource('boards', BoardController::class);
+
+    // Tasks
+    Route::get('/boards/{board}/tasks', [TaskController::class, 'index']);
+    Route::post('/boards/{board}/tasks', [TaskController::class, 'store']);
+    Route::get('/tasks/{task}', [TaskController::class, 'show']);
+    Route::put('/tasks/{task}', [TaskController::class, 'update']);
+    Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus']);
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
 });
