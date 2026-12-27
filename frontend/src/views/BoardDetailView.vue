@@ -9,8 +9,8 @@ import TaskModal from '@/components/task/TaskModal.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import { ArrowLeft, Kanban, Plus, AlertTriangle } from '@lucide/vue'
+import { getApiErrorMessage } from '@/services/api'
 import type { Task, TaskStatus } from '@/types/task'
-import type { AxiosError } from 'axios'
 
 const route = useRoute()
 const router = useRouter()
@@ -97,8 +97,7 @@ async function handleSaveTask(payload: { title: string; description: string; sta
     isTaskModalOpen.value = false
     selectedTask.value = null
   } catch (err: unknown) {
-    const error = err as AxiosError<{ message?: string; errors?: Record<string, string[]> }>
-    formError.value = error.response?.data?.errors?.title?.[0] || 'Gagal menyimpan task. Silakan periksa kembali form.'
+    formError.value = getApiErrorMessage(err, 'Gagal menyimpan task. Silakan periksa kembali form.')
   } finally {
     isSubmitting.value = false
   }
@@ -115,8 +114,8 @@ async function handleMoveTask(task: Task, newStatus: TaskStatus) {
   try {
     await taskStore.updateTaskStatus(task.id, { status: newStatus })
     toast.success(`Task dipindahkan ke ${statusLabels[newStatus]}`)
-  } catch {
-    toast.error('Gagal memindahkan task. Perubahan dibatalkan.')
+  } catch (err: unknown) {
+    toast.error(getApiErrorMessage(err, 'Gagal memindahkan task. Perubahan dibatalkan.'))
   }
 }
 
@@ -129,8 +128,8 @@ async function handleReorderTasks(status: TaskStatus, orderedTasks: Task[]) {
     if (movedFromAnotherColumn) {
       toast.success(`Task dipindahkan ke ${statusLabels[status]}`)
     }
-  } catch {
-    toast.error('Gagal menyimpan urutan task. Perubahan dibatalkan.')
+  } catch (err: unknown) {
+    toast.error(getApiErrorMessage(err, 'Gagal menyimpan urutan task. Perubahan dibatalkan.'))
   }
 }
 
@@ -145,8 +144,8 @@ async function handleConfirmDelete() {
     isDeleteModalOpen.value = false
     selectedTask.value = null
     toast.success('Task berhasil dihapus!')
-  } catch {
-    toast.error('Gagal menghapus task. Silakan coba lagi.')
+  } catch (err: unknown) {
+    toast.error(getApiErrorMessage(err, 'Gagal menghapus task. Silakan coba lagi.'))
   } finally {
     isSubmitting.value = false
   }

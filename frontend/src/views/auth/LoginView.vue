@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import { getApiErrorMessage } from '@/services/api'
 import type { AxiosError } from 'axios'
 
 const router = useRouter()
@@ -28,11 +29,9 @@ async function handleLogin() {
   } catch (err: unknown) {
     const error = err as AxiosError<{ message?: string; errors?: Record<string, string[]> }>
     if (error.response?.status === 422) {
-      errorMessage.value = error.response.data.message || 'Login gagal.'
       fieldErrors.value = error.response.data.errors || {}
-    } else {
-      errorMessage.value = 'Terjadi kesalahan pada server. Coba lagi nanti.'
     }
+    errorMessage.value = getApiErrorMessage(err, 'Login gagal.')
   }
 }
 </script>

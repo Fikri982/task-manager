@@ -4,17 +4,19 @@ Aplikasi kanban sederhana untuk belajar **Vue 3** dan **Laravel**. Arsitektur te
 
 ## Fitur
 
-- Register, login, logout (Laravel Sanctum)
-- CRUD board
-- CRUD task dengan status `todo`, `doing`, `done`
-- Pindah status task (tombol, lalu drag and drop)
+- Register, login, logout (Laravel Sanctum + rate limiting & token expiration)
+- Route guard (redirect otomatis antara halaman tamu dan halaman terproteksi)
+- CRUD board dengan ID **ULID** dan otorisasi per-user (`BoardPolicy`)
+- CRUD task dalam board 3 kolom (**To Do**, **In Progress**, **Done**) dengan `TaskPolicy`
+- Pindah status & urutkan posisi task via **tombol aksi cepat** maupun **Drag & Drop** (`vue-draggable-plus` + optimistic UI & rollback)
+- Sistem notifikasi toast custom (`<TransitionGroup>`) & error handling terpusat (401/403/404/422/429/500/offline)
 
 ## Tech Stack
 
-| Bagian   | Teknologi                                  |
-| -------- | ------------------------------------------ |
-| Frontend | Vue 3, TypeScript, Vite, Vue Router, Pinia |
-| Backend  | Laravel, Sanctum, MySQL                    |
+| Bagian   | Teknologi                                                                 |
+| -------- | ------------------------------------------------------------------------- |
+| Frontend | Vue 3, TypeScript, Vite, Vue Router, Pinia, Tailwind CSS v4, `@lucide/vue`, `vue-draggable-plus`, Vitest |
+| Backend  | Laravel, Sanctum, MySQL (Laragon), PHPUnit                                |
 
 ## Struktur Folder
 
@@ -22,6 +24,8 @@ Aplikasi kanban sederhana untuk belajar **Vue 3** dan **Laravel**. Arsitektur te
 task-manager/
 ├── frontend/   # Vue SPA
 ├── backend/    # Laravel API
+├── bruno/      # Koleksi request API (Auth, Boards, Tasks)
+├── docs/       # PRD & Design Guide
 └── README.md
 ```
 
@@ -54,12 +58,22 @@ pnpm dev
 
 Aplikasi berjalan di `http://localhost:5173`.
 
-Detail lengkap ada di README masing-masing: [frontend](./frontend/README.md) dan [backend](./backend/README.md).
+## Menjalankan Pengujian & Build
 
-## Dokumentasi
+```bash
+# Backend (PHPUnit)
+cd backend
+php artisan test
 
-- PRD dan roadmap pengerjaan ada di tab dokumen terpisah (opsional: simpan di folder `docs/`).
+# Frontend (Type-check, Lint, Unit Tests, Production Build)
+pnpm -C frontend run type-check
+pnpm -C frontend run lint
+pnpm -C frontend test:unit --run
+pnpm -C frontend run build
+```
+
+Detail tambahan ada di README masing-masing: [frontend](./frontend/README.md) dan [backend](./backend/README.md).
 
 ## Status
 
-Dalam pengembangan (project belajar).
+MVP selesai (Milestone 0–4 tuntas).

@@ -9,8 +9,8 @@ import AppInput from '@/components/ui/AppInput.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import BoardCard from '@/components/board/BoardCard.vue'
 import { Plus, Kanban, AlertTriangle, LogOut } from '@lucide/vue'
+import { getApiErrorMessage } from '@/services/api'
 import type { Board } from '@/types/board'
-import type { AxiosError } from 'axios'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -31,8 +31,8 @@ const isSubmitting = ref(false)
 onMounted(async () => {
   try {
     await boardStore.fetchBoards()
-  } catch {
-    toast.error('Gagal memuat daftar board.')
+  } catch (err: unknown) {
+    toast.error(getApiErrorMessage(err, 'Gagal memuat daftar board.'))
   }
 })
 
@@ -59,8 +59,7 @@ async function handleCreateBoard() {
     boardTitle.value = ''
     toast.success('Board baru berhasil dibuat!')
   } catch (err: unknown) {
-    const error = err as AxiosError<{ message?: string; errors?: Record<string, string[]> }>
-    formError.value = error.response?.data?.errors?.title?.[0] || 'Gagal membuat board.'
+    formError.value = getApiErrorMessage(err, 'Gagal membuat board.')
   } finally {
     isSubmitting.value = false
   }
@@ -92,8 +91,7 @@ async function handleUpdateBoard() {
     selectedBoard.value = null
     toast.success('Judul board berhasil diperbarui!')
   } catch (err: unknown) {
-    const error = err as AxiosError<{ message?: string; errors?: Record<string, string[]> }>
-    formError.value = error.response?.data?.errors?.title?.[0] || 'Gagal mengubah board.'
+    formError.value = getApiErrorMessage(err, 'Gagal mengubah board.')
   } finally {
     isSubmitting.value = false
   }
@@ -116,8 +114,8 @@ async function handleConfirmDelete() {
     isDeleteModalOpen.value = false
     selectedBoard.value = null
     toast.success('Board berhasil dihapus!')
-  } catch {
-    toast.error('Gagal menghapus board. Silakan coba lagi.')
+  } catch (err: unknown) {
+    toast.error(getApiErrorMessage(err, 'Gagal menghapus board. Silakan coba lagi.'))
   } finally {
     isSubmitting.value = false
   }
