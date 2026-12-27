@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import api from '@/services/api'
 import type {
   Task,
+  TaskStatus,
   CreateTaskPayload,
   UpdateTaskPayload,
   UpdateTaskStatusPayload,
@@ -10,15 +11,24 @@ import type {
   TaskListResponse,
 } from '@/types/task'
 
+function sortByPosition(items: Task[]): Task[] {
+  return [...items].sort((a, b) => {
+    if (a.position !== b.position) {
+      return a.position - b.position
+    }
+    return a.created_at.localeCompare(b.created_at)
+  })
+}
+
 export const useTaskStore = defineStore('task', () => {
   // STATE (Daftar task pada board yang sedang dibuka)
   const tasks = ref<Task[]>([])
   const loading = ref(false)
 
-  // GETTERS (Filter task berdasarkan kolom status)
-  const todoTasks = computed(() => tasks.value.filter((t) => t.status === 'todo'))
-  const doingTasks = computed(() => tasks.value.filter((t) => t.status === 'doing'))
-  const doneTasks = computed(() => tasks.value.filter((t) => t.status === 'done'))
+  // GETTERS (Filter task berdasarkan kolom status, terurut berdasarkan position)
+  const todoTasks = computed(() => sortByPosition(tasks.value.filter((t) => t.status === 'todo')))
+  const doingTasks = computed(() => sortByPosition(tasks.value.filter((t) => t.status === 'doing')))
+  const doneTasks = computed(() => sortByPosition(tasks.value.filter((t) => t.status === 'done')))
 
   // ACTIONS
   // Mengambil seluruh task di board aktif dari Laravel API
@@ -100,6 +110,52 @@ export const useTaskStore = defineStore('task', () => {
     }
   }
 
+  // Menyimpan urutan & status baru hasil drag and drop pada satu kolom
+  // Hanya mengirim PATCH untuk task yang status atau position-nya benar-benar berubah
+  async function reorderTasksInColumn(status: TaskStatus, orderedTasks: Task[]): Promise<void> {
+    const previousSnapshot = tasks.value.map((t) => ({
+      id: t.id,
+      status: t.status,
+      position: t.position,
+    }))
+
+    const changes: Array<{ id: string; status: TaskStatus; position: number }> = []
+
+    orderedTasks.forEach((item, index) => {
+      const target = tasks.value.find((t) => t.id === item.id)
+      if (!target) return
+
+      if (target.status !== status || target.position !== index) {
+        target.status = status
+        target.position = index
+        changes.push({ id: target.id, status, position: index })
+      }
+    })
+
+    if (changes.length === 0) return
+
+    try {
+      await Promise.all(
+        changes.map((change) =>
+          api.patch<TaskResponse>(`/tasks/${change.id}/status`, {
+            status: change.status,
+            position: change.position,
+          }),
+        ),
+      )
+    } catch (error) {
+      // Rollback semua perubahan posisi/status jika sinkronisasi ke server gagal
+      previousSnapshot.forEach((snap) => {
+        const target = tasks.value.find((t) => t.id === snap.id)
+        if (target) {
+          target.status = snap.status
+          target.position = snap.position
+        }
+      })
+      throw error
+    }
+  }
+
   // Menghapus task
   async function deleteTask(taskId: string): Promise<void> {
     loading.value = true
@@ -121,6 +177,7 @@ export const useTaskStore = defineStore('task', () => {
     createTask,
     updateTask,
     updateTaskStatus,
+    reorderTasksInColumn,
     deleteTask,
   }
 })

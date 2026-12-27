@@ -196,6 +196,116 @@ describe('Task Store (Pinia)', () => {
     expect(taskStore.tasks[0]?.status).toBe('todo')
   })
 
+  it('sorts getter tasks by position ascending', () => {
+    const taskStore = useTaskStore()
+    taskStore.tasks = [
+      {
+        id: 'task-2',
+        board_id: 'board-1',
+        title: 'Kedua',
+        description: null,
+        status: 'todo',
+        position: 2,
+        created_at: '2026-11-10T10:00:00Z',
+      },
+      {
+        id: 'task-0',
+        board_id: 'board-1',
+        title: 'Pertama',
+        description: null,
+        status: 'todo',
+        position: 0,
+        created_at: '2026-11-10T11:00:00Z',
+      },
+      {
+        id: 'task-1',
+        board_id: 'board-1',
+        title: 'Tengah',
+        description: null,
+        status: 'todo',
+        position: 1,
+        created_at: '2026-11-10T10:30:00Z',
+      },
+    ]
+
+    expect(taskStore.todoTasks.map((t) => t.id)).toEqual(['task-0', 'task-1', 'task-2'])
+  })
+
+  it('reorders tasks in column and patches only changed tasks', async () => {
+    const task1: Task = {
+      id: 'task-1',
+      board_id: 'board-1',
+      title: 'Task 1',
+      description: null,
+      status: 'todo',
+      position: 0,
+      created_at: '2026-11-10T10:00:00Z',
+    }
+    const task2: Task = {
+      id: 'task-2',
+      board_id: 'board-1',
+      title: 'Task 2',
+      description: null,
+      status: 'doing',
+      position: 0,
+      created_at: '2026-11-10T11:00:00Z',
+    }
+
+    vi.mocked(api.patch).mockResolvedValue({ data: { task: task1 } })
+
+    const taskStore = useTaskStore()
+    taskStore.tasks = [task1, task2]
+
+    // task-1 dipindahkan dari todo ke atas kolom doing (sebelum task-2)
+    await taskStore.reorderTasksInColumn('doing', [task1, task2])
+
+    expect(api.patch).toHaveBeenCalledTimes(2)
+    expect(api.patch).toHaveBeenCalledWith('/tasks/task-1/status', {
+      status: 'doing',
+      position: 0,
+    })
+    expect(api.patch).toHaveBeenCalledWith('/tasks/task-2/status', {
+      status: 'doing',
+      position: 1,
+    })
+    expect(taskStore.doingTasks.map((t) => t.id)).toEqual(['task-1', 'task-2'])
+  })
+
+  it('rollbacks reorderTasksInColumn when API fails', async () => {
+    const task1: Task = {
+      id: 'task-1',
+      board_id: 'board-1',
+      title: 'Task 1',
+      description: null,
+      status: 'todo',
+      position: 0,
+      created_at: '2026-11-10T10:00:00Z',
+    }
+    const task2: Task = {
+      id: 'task-2',
+      board_id: 'board-1',
+      title: 'Task 2',
+      description: null,
+      status: 'doing',
+      position: 0,
+      created_at: '2026-11-10T11:00:00Z',
+    }
+
+    vi.mocked(api.patch).mockRejectedValueOnce(new Error('Network error'))
+
+    const taskStore = useTaskStore()
+    taskStore.tasks = [task1, task2]
+
+    await expect(taskStore.reorderTasksInColumn('doing', [task1, task2])).rejects.toThrow(
+      'Network error',
+    )
+
+    expect(taskStore.tasks.find((t) => t.id === 'task-1')?.status).toBe('todo')
+    expect(taskStore.tasks.find((t) => t.id === 'task-1')?.position).toBe(0)
+    expect(taskStore.tasks.find((t) => t.id === 'task-2')?.status).toBe('doing')
+    expect(taskStore.tasks.find((t) => t.id === 'task-2')?.position).toBe(0)
+  })
+
   it('deletes task from state', async () => {
     const task1: Task = {
       id: 'task-1',
