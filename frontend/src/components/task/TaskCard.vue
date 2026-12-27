@@ -27,7 +27,7 @@ const formattedDate = computed(() => {
 
 <template>
   <div
-    class="bg-surface rounded-xl border border-border-subtle p-4 shadow-xs hover:shadow-sm hover:border-zinc-300 transition-all duration-150 flex flex-col justify-between gap-3 group relative"
+    class="bg-surface rounded-xl border border-border-subtle p-4 shadow-xs hover:shadow-sm hover:border-zinc-300 transition-all duration-150 flex flex-col justify-between gap-3 group relative cursor-grab active:cursor-grabbing select-none"
   >
     <div class="flex items-start justify-between gap-2">
       <h4 class="text-sm font-bold text-text-primary group-hover:text-coral-600 transition-colors line-clamp-2 leading-snug">

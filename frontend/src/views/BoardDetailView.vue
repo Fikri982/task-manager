@@ -104,19 +104,33 @@ async function handleSaveTask(payload: { title: string; description: string; sta
   }
 }
 
+const statusLabels: Record<TaskStatus, string> = {
+  todo: 'To Do',
+  doing: 'In Progress',
+  done: 'Done',
+}
+
 // Aksi Cepat Pindah Status Kolom (Optimistic UI)
 async function handleMoveTask(task: Task, newStatus: TaskStatus) {
-  const statusLabels: Record<TaskStatus, string> = {
-    todo: 'To Do',
-    doing: 'In Progress',
-    done: 'Done',
-  }
-
   try {
     await taskStore.updateTaskStatus(task.id, { status: newStatus })
     toast.success(`Task dipindahkan ke ${statusLabels[newStatus]}`)
   } catch {
     toast.error('Gagal memindahkan task. Perubahan dibatalkan.')
+  }
+}
+
+// Sinkronisasi hasil drag and drop (antar kolom & reorder posisi)
+async function handleReorderTasks(status: TaskStatus, orderedTasks: Task[]) {
+  const movedFromAnotherColumn = orderedTasks.some((t) => t.status !== status)
+
+  try {
+    await taskStore.reorderTasksInColumn(status, orderedTasks)
+    if (movedFromAnotherColumn) {
+      toast.success(`Task dipindahkan ke ${statusLabels[status]}`)
+    }
+  } catch {
+    toast.error('Gagal menyimpan urutan task. Perubahan dibatalkan.')
   }
 }
 
@@ -226,6 +240,7 @@ async function handleConfirmDelete() {
           @edit-task="openEditTaskModal"
           @delete-task="openDeleteTaskModal"
           @move-task="handleMoveTask"
+          @reorder-tasks="handleReorderTasks"
         />
 
         <TaskColumn
@@ -236,6 +251,7 @@ async function handleConfirmDelete() {
           @edit-task="openEditTaskModal"
           @delete-task="openDeleteTaskModal"
           @move-task="handleMoveTask"
+          @reorder-tasks="handleReorderTasks"
         />
 
         <TaskColumn
@@ -246,6 +262,7 @@ async function handleConfirmDelete() {
           @edit-task="openEditTaskModal"
           @delete-task="openDeleteTaskModal"
           @move-task="handleMoveTask"
+          @reorder-tasks="handleReorderTasks"
         />
       </div>
     </main>

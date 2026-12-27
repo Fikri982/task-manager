@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { VueDraggable } from 'vue-draggable-plus'
 import { Plus } from '@lucide/vue'
 import TaskCard from '@/components/task/TaskCard.vue'
 import type { Task, TaskStatus } from '@/types/task'
@@ -17,7 +18,17 @@ const emit = defineEmits<{
   (e: 'editTask', task: Task): void
   (e: 'deleteTask', task: Task): void
   (e: 'moveTask', task: Task, newStatus: TaskStatus): void
+  (e: 'reorderTasks', status: TaskStatus, orderedTasks: Task[]): void
 }>()
+
+// Writable computed agar VueDraggable bisa bekerja dengan v-model
+// tanpa memutasi props secara langsung (tetap mengikuti pola Props Down, Events Up)
+const draggableTasks = computed<Task[]>({
+  get: () => props.tasks,
+  set: (newList) => {
+    emit('reorderTasks', props.status, newList)
+  },
+})
 
 const badgeColor = computed(() => {
   switch (props.status) {
@@ -73,25 +84,34 @@ const badgeColor = computed(() => {
       </button>
     </div>
 
-    <div class="flex-1 flex flex-col gap-3">
-      <TaskCard
-        v-for="task in tasks"
-        :key="task.id"
-        :task="task"
-        @edit="emit('editTask', $event)"
-        @delete="emit('deleteTask', $event)"
-        @move="(taskItem, newStatus) => emit('moveTask', taskItem, newStatus)"
-      />
+    <div class="flex-1 flex flex-col relative">
+      <VueDraggable
+        v-model="draggableTasks"
+        group="kanban-tasks"
+        :animation="150"
+        ghost-class="opacity-40"
+        drag-class="shadow-lg"
+        class="flex-1 flex flex-col gap-3 min-h-36"
+      >
+        <TaskCard
+          v-for="task in draggableTasks"
+          :key="task.id"
+          :task="task"
+          @edit="emit('editTask', $event)"
+          @delete="emit('deleteTask', $event)"
+          @move="(taskItem, newStatus) => emit('moveTask', taskItem, newStatus)"
+        />
+      </VueDraggable>
 
       <div
         v-if="tasks.length === 0"
-        class="flex-1 border-2 border-dashed border-zinc-200 rounded-xl flex flex-col items-center justify-center p-6 text-center text-text-muted select-none min-h-36"
+        class="pointer-events-none absolute inset-0 border-2 border-dashed border-zinc-200 rounded-xl flex flex-col items-center justify-center p-6 text-center text-text-muted select-none min-h-36"
       >
         <p class="text-xs font-medium">Belum ada task</p>
         <button
           type="button"
           @click="emit('addTask', status)"
-          class="mt-2 text-xs font-semibold text-coral-500 hover:text-coral-600 inline-flex items-center gap-1 cursor-pointer"
+          class="pointer-events-auto mt-2 text-xs font-semibold text-coral-500 hover:text-coral-600 inline-flex items-center gap-1 cursor-pointer"
         >
           <Plus class="w-3.5 h-3.5" /> Tambah Task
         </button>
